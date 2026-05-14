@@ -37,13 +37,8 @@ class SeatDto(BaseModel):
 class SeatGroupDto(BaseModel):
     category: str = Field(
         ...,
-        description="Код категории места",
+        description="Код категории места: ECONOMY, STANDARD, BUSINESS, LUXURY",
         examples=["STANDARD"],
-    )
-    categoryName: str = Field(
-        ...,
-        description="Название категории места для отображения",
-        examples=["Купе"],
     )
     seats: list[SeatDto] = Field(
         ...,

@@ -25,20 +25,21 @@ router = APIRouter(
     },
 )
 def get_trip_list(
-    departure: str | None = Query(
+        departure: str | None = Query(
         default=None,
-        description="Пункт отправления. Например: Moscow",
-        examples=["Moscow"],
+        description="Пункт отправления. Например: Москва",
+        examples=["Москва"],
     ),
     destination: str | None = Query(
         default=None,
-        description="Пункт назначения. Например: Saint Petersburg",
-        examples=["Saint Petersburg"],
+        description="Пункт назначения. Например: Санкт-Петербург",
+        examples=["Санкт-Петербург"],
     ),
-    category: str | None = Query(
+    departure_date: str | None = Query(
         default=None,
-        description="Категория места: ECONOMY, STANDARD, BUSINESS, LUXURY",
-        examples=["STANDARD"],
+        alias="departureDate",
+        description="Дата отправления в формате YYYY-MM-DD. Например: 2024-05-20",
+        examples=["2024-05-20"],
     ),
     current_user: dict = Depends(get_current_user),
 ) -> list[TripDto]:
@@ -48,7 +49,7 @@ def get_trip_list(
     Optional filters:
     - departure
     - destination
-    - category
+    - departureDate
 
     Aggregated fields are calculated from AVAILABLE seats:
     - availableSeatsCount
@@ -59,7 +60,7 @@ def get_trip_list(
     return get_trips(
         departure=departure,
         destination=destination,
-        category=category,
+        departure_date=departure_date,
     )
 
 

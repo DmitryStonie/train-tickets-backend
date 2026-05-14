@@ -30,7 +30,7 @@ def get_categories() -> list[CategoryDto]:
 def get_trips(
     departure: str | None = None,
     destination: str | None = None,
-    category: str | None = None,
+    departure_date: str | None = None,
 ) -> list[TripDto]:
     """
     Return trips with optional filters.
@@ -38,11 +38,12 @@ def get_trips(
     Filters:
     - departure: exact case-insensitive match by departure point
     - destination: exact case-insensitive match by destination point
-    - category: only trips with available seats in this category
+    - departure_date: departure date in YYYY-MM-DD format
     """
-    if category is not None:
-        category_codes = {item["code"] for item in data.CATEGORIES}
-        if category not in category_codes:
+    if departure_date is not None:
+        try:
+            datetime.strptime(departure_date, "%Y-%m-%d")
+        except ValueError:
             raise ApiError(
                 code=ErrorCode.INVALID_REQUEST,
                 message="Некорректные параметры запроса",
@@ -57,6 +58,9 @@ def get_trips(
         if destination is not None and trip["destination"].lower() != destination.lower():
             continue
 
+        if departure_date is not None and not trip["departureTime"].startswith(departure_date):
+            continue
+
         available_seats = [
             seat
             for seat in data.SEATS
@@ -69,9 +73,6 @@ def get_trips(
                 for seat in available_seats
             }
         )
-
-        if category is not None and category not in available_categories:
-            continue
 
         prices = [
             seat["price"]
@@ -103,9 +104,8 @@ def get_seats_by_trip(trip_id: int) -> SeatsByTripResponse:
     """
     Return seats for a trip grouped by category.
 
-    SOLD seats are returned too at the mock stage, because it helps the mobile
-    developer test visual states. If later mobile wants only AVAILABLE/BOOKED,
-    this can be changed quickly.
+    The response contains only category code, without categoryName.
+    The mobile app maps category codes to Russian labels on its side.
     """
     trip_exists = any(trip["id"] == trip_id for trip in data.TRIPS)
 
@@ -120,11 +120,6 @@ def get_seats_by_trip(trip_id: int) -> SeatsByTripResponse:
         for seat in data.SEATS
         if seat["tripId"] == trip_id
     ]
-
-    category_name_by_code = {
-        category["code"]: category["name"]
-        for category in data.CATEGORIES
-    }
 
     groups: list[SeatGroupDto] = []
 
@@ -143,7 +138,6 @@ def get_seats_by_trip(trip_id: int) -> SeatsByTripResponse:
         groups.append(
             SeatGroupDto(
                 category=category_code,
-                categoryName=category_name_by_code[category_code],
                 seats=[
                     SeatDto(
                         id=seat["id"],

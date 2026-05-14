@@ -15,12 +15,12 @@ class TripDto(BaseModel):
     departure: str = Field(
         ...,
         description="Пункт отправления",
-        examples=["Moscow"],
+        examples=["Москва"],
     )
     destination: str = Field(
         ...,
         description="Пункт назначения",
-        examples=["Saint Petersburg"],
+        examples=["Санкт-Петербург"],
     )
     departureTime: str = Field(
         ...,
@@ -35,7 +35,7 @@ class TripDto(BaseModel):
     availableSeatsCount: int = Field(
         ...,
         description="Количество доступных мест",
-        examples=[15],
+        examples=[3],
     )
     minPrice: float = Field(
         ...,
@@ -45,7 +45,7 @@ class TripDto(BaseModel):
     maxPrice: float = Field(
         ...,
         description="Максимальная цена среди доступных мест",
-        examples=[5000.0],
+        examples=[2500.0],
     )
     availableCategories: list[str] = Field(
         ...,

@@ -23,12 +23,12 @@ class TicketDto(BaseModel):
     departure: str = Field(
         ...,
         description="Пункт отправления",
-        examples=["Moscow"],
+        examples=["Москва"],
     )
     destination: str = Field(
         ...,
         description="Пункт назначения",
-        examples=["Saint Petersburg"],
+        examples=["Санкт-Петербург"],
     )
     departureTime: str = Field(
         ...,
