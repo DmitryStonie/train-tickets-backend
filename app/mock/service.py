@@ -15,7 +15,7 @@ def get_categories() -> list[CategoryDto]:
     """
     Return available seat categories.
 
-    Categories are fixed on the mock stage and should be used by the mobile app
+    Categories are fixed on the current stage and should be used by the mobile app
     for filters and display.
     """
     return [
@@ -104,8 +104,9 @@ def get_seats_by_trip(trip_id: int) -> SeatsByTripResponse:
     """
     Return seats for a trip grouped by category.
 
-    The response contains only category code, without categoryName.
-    The mobile app maps category codes to Russian labels on its side.
+    SOLD seats are returned too at the current stage, because it helps the mobile
+    developer test visual states. If later mobile wants only AVAILABLE/BOOKED,
+    this can be changed quickly.
     """
     trip_exists = any(trip["id"] == trip_id for trip in data.TRIPS)
 
@@ -162,7 +163,7 @@ def create_booking(seat_id: int) -> BookingDto:
     """
     Create booking for selected seat.
 
-    Mock behavior:
+    Behavior:
     - AVAILABLE seat becomes BOOKED.
     - BOOKED seat returns error 4001.
     - SOLD seat returns error 4002.
@@ -311,7 +312,7 @@ def cancel_booking(booking_id: int) -> BookingDto:
     """
     Cancel booking.
 
-    Mock behavior:
+    Behavior:
     - BOOKED booking becomes CANCELLED.
     - The related seat becomes AVAILABLE again.
     - PAID booking does not release the seat.
@@ -347,10 +348,10 @@ def pay_booking(
     """
     Pay active booking.
 
-    Mock behavior:
+    Behavior:
     - BOOKED booking becomes PAID.
     - The related seat becomes SOLD.
-    - Payment is always successful on the mock stage.
+    - Payment is always successful on the current stage.
     """
     booking = _find_booking_by_id(booking_id)
 
